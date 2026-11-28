@@ -271,6 +271,16 @@ def test_native_android_apk_built_and_signed(tmp_path: Path):
     assert f'versionCode {manifest["app_version_code"]}' in gradle
     assert f"versionName '{manifest['app_version']}'" in gradle
 
+    # Pacote desktop publicado no mesmo manifesto.
+    pc_zip = root_dir / "dist" / "DragonMacro-PC.zip"
+    assert pc_zip.exists(), f"Pacote PC ausente em {pc_zip}"
+    with zipfile.ZipFile(pc_zip, "r") as pz:
+        pnames = set(pz.namelist())
+    assert "Instalar e Abrir.cmd" in pnames
+    assert "run_dragonmacro.py" in pnames
+    assert "dragonmacro/games/aa_automation.py" in pnames
+    assert (root_dir / "build_pc_zip.ps1").exists()
+
     paths = AppPaths.for_root(AppPaths.default().root_dir, data_dir=tmp_path / "data")
     bridge = DragonBridge(paths=paths, dry_run_input=True)
     try:

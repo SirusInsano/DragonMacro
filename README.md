@@ -1,4 +1,4 @@
-# DragonMacro v1.0
+# DragonMacro v1.0.3
 
 Suite desktop **Rede Dragon** em Português (PT-BR) unificando:
 
@@ -13,6 +13,7 @@ Suite desktop **Rede Dragon** em Português (PT-BR) unificando:
 
 ## Como executar
 
+- **Pacote PC (zip):** extraia `dist/DragonMacro-PC.zip` e rode `Instalar e Abrir.cmd` — ele cria o `.venv`, instala as dependências com OCR e abre a interface. No ambiente já instalado, use `Abrir DragonMacro.cmd`.
 - **Interface Desktop:** dê dois cliques em `Abrir DragonMacro.cmd` ou execute:
   ```powershell
   .\.venv\Scripts\python.exe run_dragonmacro.py
