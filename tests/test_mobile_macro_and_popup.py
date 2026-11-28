@@ -262,12 +262,19 @@ def test_native_android_apk_built_and_signed(tmp_path: Path):
         assert b"isWorkerAlive" in dex_bytes
         assert "assets/update_manifest.json" in names
         seed = zf.read("assets/update_manifest.json").decode("utf-8")
-        assert '"app_version_code": 103' in seed
+        assert '"app_version_code": 104' in seed
+
+    java_src = root_dir / "android-apk" / "src" / "com" / "rededragon" / "dragonmacro"
+    main_src = (java_src / "MainActivity.java").read_text(encoding="utf-8")
+    float_src = (java_src / "FloatingMacroService.java").read_text(encoding="utf-8")
+    assert "UPDATE_POLL_MS" in main_src
+    assert "periodicUpdateRunnable" in main_src
+    assert "workerRevivesInWindow" in float_src
 
     import json
     manifest = json.loads((root_dir / "dist" / "update_manifest.json").read_text(encoding="utf-8"))
     gradle = (root_dir / "android-apk" / "build.gradle").read_text(encoding="utf-8")
-    assert manifest["app_version_code"] == 103
+    assert manifest["app_version_code"] == 104
     assert f'versionCode {manifest["app_version_code"]}' in gradle
     assert f"versionName '{manifest['app_version']}'" in gradle
 

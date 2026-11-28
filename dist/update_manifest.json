@@ -1,13 +1,13 @@
 {
-  "app_version": "1.0.3",
-  "app_version_code": 103,
+  "app_version": "1.0.4",
+  "app_version_code": 104,
   "apk_download_url": "https://raw.githubusercontent.com/SirusInsano/DragonMacro/main/dist/DragonMacro.apk",
   "pc_download_url": "https://github.com/SirusInsano/DragonMacro/releases/latest/download/DragonMacro-PC.zip",
   "aa_data_version": "v0.43.0",
   "aa_data_revision": 430,
   "aa_data_zip_url": "https://github.com/SirusInsano/DragonMacro/releases/latest/download/NITMAS-Free-v0.43.0.zip",
   "aa_changelog": "Rotas declarativas do Evento Verão (Cartas), Dungeon, Raid, Portais, Castelo Infinito e padrões FindText.",
-  "app_changelog": "DragonMacro v1.0.3 — captcha auto-solve no celular (OCR ML Kit + IME),_workaround do clique no Play e atualizador com fallback de releases.",
+  "app_changelog": "DragonMacro v1.0.4 — update verifica sozinho a cada 60s e ao abrir, worker do Play revive automaticamente, captcha auto-solve on-device.",
   "mobile_coords": {
     "popup_close_x": [760, 213],
     "areas": [779, 474],

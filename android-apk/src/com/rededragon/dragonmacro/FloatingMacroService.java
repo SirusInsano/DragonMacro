@@ -53,6 +53,9 @@ public class FloatingMacroService extends Service implements MobileMacroEngine.S
 
     private boolean expanded = false;
 
+    private long lastWorkerReviveMs = 0L;
+    private int workerRevivesInWindow = 0;
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -670,6 +673,22 @@ public class FloatingMacroService extends Service implements MobileMacroEngine.S
 
     @Override
     public void onStatusChanged(boolean running, boolean paused, String stepText, int runs, int wins) {
+        // Worker morta com estado "rodando" e o travamento silencioso do botao Play.
+        // Revive sozinho, com teto de 3 tentativas por janela de 30s para nao girar em loop.
+        if (running && !paused) {
+            MobileMacroEngine engine = MobileMacroEngine.getInstance();
+            if (!engine.isWorkerAlive()) {
+                long now = System.currentTimeMillis();
+                if (now - lastWorkerReviveMs > 30_000L) {
+                    lastWorkerReviveMs = now;
+                    workerRevivesInWindow = 0;
+                }
+                if (workerRevivesInWindow < 3) {
+                    workerRevivesInWindow++;
+                    engine.start(this);
+                }
+            }
+        }
         refreshUiLabels();
     }
 }

@@ -1,4 +1,4 @@
-# DragonMacro v1.0.3
+# DragonMacro v1.0.4
 
 Suite desktop **Rede Dragon** em Português (PT-BR) unificando:
 

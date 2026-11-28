@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -36,6 +38,19 @@ public class MainActivity extends Activity {
     private TextView updaterStatusText;
     private Button installApkUpdateBtn;
 
+    private static final long UPDATE_POLL_MS = 60_000L;
+    private final Handler updateHandler = new Handler(Looper.getMainLooper());
+    private long lastUpdateCheckMs = 0L;
+    private final Runnable periodicUpdateRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (ConfigStorage.isCheckOnStartupEnabled(MainActivity.this)) {
+                triggerOnlineUpdateCheck(false);
+            }
+            updateHandler.postDelayed(this, UPDATE_POLL_MS);
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +58,7 @@ public class MainActivity extends Activity {
 
         if (ConfigStorage.isCheckOnStartupEnabled(this)) {
             triggerOnlineUpdateCheck(false);
+            updateHandler.postDelayed(periodicUpdateRunnable, UPDATE_POLL_MS);
         }
         if (Settings.canDrawOverlays(this)) {
             startFloatingOverlay(FloatingMacroService.ACTION_SHOW_BUBBLE);
@@ -53,6 +69,16 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshPermissionBadges();
+        if (ConfigStorage.isCheckOnStartupEnabled(this)
+                && System.currentTimeMillis() - lastUpdateCheckMs >= UPDATE_POLL_MS) {
+            triggerOnlineUpdateCheck(false);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        updateHandler.removeCallbacks(periodicUpdateRunnable);
+        super.onDestroy();
     }
 
     private int dp(int value) {
@@ -459,6 +485,7 @@ public class MainActivity extends Activity {
     }
 
     private void triggerOnlineUpdateCheck(boolean manual) {
+        lastUpdateCheckMs = System.currentTimeMillis();
         if (updaterStatusText != null) {
             updaterStatusText.setText("Consultando servidor de updates (DragonMacro & Macro AA)...");
         }

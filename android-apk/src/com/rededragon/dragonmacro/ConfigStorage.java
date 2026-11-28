@@ -7,8 +7,8 @@ public final class ConfigStorage {
     private static final String PREFS_NAME = "dragon_macro_prefs";
 
     // Fallback so usado se o PackageManager nao responder (nunca em APK assinado).
-    public static final int APP_VERSION_CODE = 103;
-    public static final String APP_VERSION_NAME = "1.0.3";
+    public static final int APP_VERSION_CODE = 104;
+    public static final String APP_VERSION_NAME = "1.0.4";
 
     public static final String DEFAULT_MANIFEST_URL =
         "https://raw.githubusercontent.com/SirusInsano/DragonMacro/main/dist/update_manifest.json";
