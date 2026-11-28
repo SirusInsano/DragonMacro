@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DragonMacro</string>
+    <string name="accessibility_service_label">DragonMacro — Automação Mobile</string>
+    <string name="accessibility_service_desc">Executa toques e movimentos do joystick virtual no Roblox Mobile quando o macro estiver ativo no menu flutuante. Pausa imediatamente ao minimizar o popup.</string>
+    <string name="ime_label">DragonMacro — Teclado do Captcha</string>
+</resources>

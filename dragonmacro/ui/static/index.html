@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dragon_violet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DragonMacro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bg"><div class="img"></div><div class="dim"></div></div>
+  <div id="app">
+    <nav id="sidebar" data-drag>
+      <div class="brand-crest" id="logo" title="DragonMacro — Rede Dragon">
+        <img src="assets/dragon_logo.png" alt="DragonMacro" draggable="false">
+      </div>
+      <div id="nav"></div>
+      <div class="nav-spacer" data-drag></div>
+      <button class="nav-btn" id="btn-market-shortcut" title="Loja DragonHub"></button>
+    </nav>
+
+    <section id="stage">
+      <header class="stage-head" data-drag>
+        <div class="brand" data-drag>
+          <span class="brand-name">DragonMacro</span>
+          <span class="brand-ver" id="version">v1.0.0</span>
+        </div>
+        <span id="game-info" class="game-pill">Anime Adventures</span>
+        <div class="chip bad" id="dock-chip"><span class="dot"></span><span id="dock-chip-text">Aguardando Roblox</span></div>
+        <button class="btn ghost sm" id="btn-panel-wide" title="Expandir / Restaurar painel"></button>
+        <button class="btn ghost sm" id="dock-refresh" title="Atualizar janelas Roblox"></button>
+        <button class="btn primary sm" id="dock-toggle">Desacoplar</button>
+      </header>
+
+      <div id="dock">
+        <div class="dock-placeholder" id="dock-placeholder">
+          <div class="dock-halo">
+            <img src="assets/dragon_logo.png" alt="" draggable="false">
+          </div>
+          <div class="dock-title">Área do Roblox (800×599)</div>
+          <div class="dock-sub" id="dock-sub">Abra o Roblox ou gerencie múltiplas contas na aba Multi-Roblox.</div>
+          <div class="dock-actions" id="dock-quick-actions"></div>
+        </div>
+      </div>
+
+      <div class="stage-row">
+        <div class="glass session" id="session"></div>
+        <div class="glass quick" id="quick"></div>
+      </div>
+    </section>
+
+    <aside id="panel">
+      <div class="panel-top" data-drag>
+        <div class="run">
+          <button class="btn run-btn start" id="btn-start"></button>
+          <button class="btn run-btn" id="btn-pause"></button>
+          <button class="btn run-btn stop" id="btn-stop"></button>
+          <button class="btn run-btn" id="btn-popup" title="Abrir Menu Popup Flutuante sobre o jogo"></button>
+        </div>
+        <div class="win-btns">
+          <button class="win-btn" id="win-min" title="Minimizar"></button>
+          <button class="win-btn" id="win-max" title="Maximizar / Restaurar"></button>
+          <button class="win-btn close" id="win-close" title="Fechar"></button>
+        </div>
+      </div>
+      <div class="hint" id="hotkeys" data-drag></div>
+      <main id="page"></main>
+    </aside>
+  </div>
+
+  <div id="inapp-popup" class="inapp-popup hidden"></div>
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script src="api.js"></script>
+  <script src="icons.js"></script>
+  <script src="pages_play.js"></script>
+  <script src="pages_emulator.js"></script>
+  <script src="pages_setup.js"></script>
+  <script src="pages_app.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

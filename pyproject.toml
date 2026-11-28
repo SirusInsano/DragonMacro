@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dragonmacro"
+version = "1.0.0"
+description = "DragonMacro - Suite Multi-Roblox, Macro Modular e Hub de Notificações (DragonTalk, Discord, Telegram, WhatsApp)"
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6>=6.7",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26",
+    "Pillow>=10.0",
+    "mss>=9.0",
+    "pynput>=1.7",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+ocr = ["rapidocr-onnxruntime>=1.3"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["dragonmacro*"]
+
+[tool.setuptools.package-data]
+dragonmacro = ["ui/static/**/*", "ui/static/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"

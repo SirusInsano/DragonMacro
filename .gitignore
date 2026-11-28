@@ -1,0 +1,17 @@
+.venv/
+data/
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite
+*.log
+.pytest_cache/
+NITMAS-Free-v0.43.0.zip
+dragonmacro.egg-info/
+android-apk/build/
+android-apk/.gradle/
+android-apk/.cxx/
+android-apk/local.properties
+*.apk.bak
+*.idsig
+dist/*.png

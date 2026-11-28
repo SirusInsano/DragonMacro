@@ -1,0 +1,26 @@
+{
+  "app_version": "1.0.3",
+  "app_version_code": 103,
+  "apk_download_url": "https://raw.githubusercontent.com/SirusInsano/DragonMacro/main/dist/DragonMacro.apk",
+  "pc_download_url": "https://github.com/SirusInsano/DragonMacro/releases/latest/download/DragonMacro-PC.zip",
+  "aa_data_version": "v0.43.0",
+  "aa_data_revision": 430,
+  "aa_data_zip_url": "https://github.com/SirusInsano/DragonMacro/releases/latest/download/NITMAS-Free-v0.43.0.zip",
+  "aa_changelog": "Rotas declarativas do Evento Verão (Cartas), Dungeon, Raid, Portais, Castelo Infinito e padrões FindText.",
+  "app_changelog": "DragonMacro v1.0.3 — captcha auto-solve no celular (OCR ML Kit + IME) e atualizador com fallback de releases.",
+  "mobile_coords": {
+    "popup_close_x": [760, 213],
+    "areas": [779, 474],
+    "dungeon": [36, 402],
+    "play_teleport": [88, 292],
+    "areas_event": [508, 300],
+    "areas_raid": [355, 232],
+    "areas_challenge": [242, 370],
+    "matchmaking": [389, 472],
+    "play_here": [270, 472],
+    "confirm_start": [450, 444],
+    "vote_yes": [408, 134],
+    "card_left": [235, 300],
+    "next_stage": [340, 442]
+  }
+}
