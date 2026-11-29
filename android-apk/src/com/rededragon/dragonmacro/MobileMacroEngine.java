@@ -108,6 +108,9 @@ public class MobileMacroEngine {
     private long captchaCooldownUntilMs = 0L;
     private long nextOcrAllowedMs = 0L;
     private long transitionUntilMs = 0L;
+    private long nextMenuScanMs = 0L;
+    private CaptchaOcr.ScreenText lastMenuText = null;
+    private long lastMenuTextMs = 0L;
     private static final int[] CAPTCHA_FIELD_FALLBACK = new int[] { 400, 300 };
     private static final int[] CAPTCHA_VERIFY_FALLBACK = new int[] { 400, 380 };
     private static final long OCR_RATE_LIMIT_MS = 2500L;
@@ -169,6 +172,9 @@ public class MobileMacroEngine {
         stallSinceMs = 0L;
         transitionUntilMs = System.currentTimeMillis() + 2500L;
         nextOcrAllowedMs = 0L;
+        nextMenuScanMs = 0L;
+        lastMenuText = null;
+        lastMenuTextMs = 0L;
         resetCaptchaState();
         updateStep("Macro iniciado • Preparando tela...");
 
@@ -216,6 +222,9 @@ public class MobileMacroEngine {
         stallSinceMs = 0L;
         transitionUntilMs = System.currentTimeMillis() + TRANSITION_GRACE_MS;
         nextOcrAllowedMs = 0L;
+        nextMenuScanMs = 0L;
+        lastMenuText = null;
+        lastMenuTextMs = 0L;
         resetCaptchaState();
         paused = false;
         updateStep("Retomando automação no jogo...");
@@ -229,6 +238,9 @@ public class MobileMacroEngine {
         stallSinceMs = 0L;
         transitionUntilMs = 0L;
         nextOcrAllowedMs = 0L;
+        nextMenuScanMs = 0L;
+        lastMenuText = null;
+        lastMenuTextMs = 0L;
         resetCaptchaState();
         CaptchaOcr.close();
         DragonAccessibilityService svc = DragonAccessibilityService.getInstance();
@@ -310,6 +322,23 @@ public class MobileMacroEngine {
         }
         markTransition(900L);
         return sleepOrWaitPause(afterWaitMs);
+    }
+
+    /**
+     * Toca no card do menu usando o ponto REAL lido pelo OCR; se o OCR nao achou
+     * a palavra, cai na coordenada base calibrada do emulador.
+     */
+    private boolean tapMenuWord(CaptchaOcr.ScreenText text, int[] fallback,
+                                long holdMs, long afterWaitMs, String... words) {
+        int[] pt = fallback;
+        if (text != null) {
+            int[] found = text.pointOfFirst(words);
+            if (found != null) {
+                pt = found;
+                Log.i("DragonMacro", "Menu OCR: tocando em " + pt[0] + "," + pt[1]);
+            }
+        }
+        return tap(pt, holdMs, afterWaitMs);
     }
 
     private boolean moveJoystick(int dx, int dy, long durationMs, long afterWaitMs) {
@@ -538,6 +567,38 @@ public class MobileMacroEngine {
                 continue;
             }
 
+            // Rede de seguranca: se o pixel exato nao reconhecer o menu (celular com
+            // aspect ratio diferente), o OCR embutido le o texto e acha o card no ponto real.
+            CaptchaOcr.ScreenText menuText = null;
+            long menuScanNow = System.currentTimeMillis();
+            // Reaproveita a ultima leitura por ate 1.5s: um unico OCR cobre varios ticks,
+            // senao o popup sumiria no tick seguinte e o loop reabriria o menu.
+            if (lastMenuText != null && menuScanNow - lastMenuTextMs <= 1500L) {
+                menuText = lastMenuText;
+            }
+            if (!inStage && !anyPopup && menuScanNow >= nextMenuScanMs) {
+                nextMenuScanMs = menuScanNow + 1200L;
+                menuText = CaptchaOcr.readScreen(screen);
+                lastMenuText = menuText;
+                lastMenuTextMs = menuScanNow;
+            }
+            if (menuText != null) {
+                if (menuText.has("where do you want to play", "misty village", "regular stages")) {
+                    whereToPlayOpen = true;
+                } else if (menuText.has("clique para teletransportar")) {
+                    areasOpen = true;
+                } else if (menuText.has("entrar no sistema de busca", "encontrar partida")) {
+                    podChoiceOpen = true;
+                } else if (menuText.has("corrida de masmorra", "entrar na masmorra")) {
+                    masmorraOpen = true;
+                }
+                anyPopup = whereToPlayOpen || masmorraOpen || areasOpen
+                    || podChoiceOpen || portalOpen || podComecarOpen;
+                if (anyPopup) {
+                    Log.i("DragonMacro", "Menu reconhecido por OCR: " + menuText.text);
+                }
+            }
+
             // Captcha so com overlay claro. Tela neutra de loading NAO e captcha.
             boolean attentionLikely = isAttentionOverlay(screen);
             if (attentionLikely && tryAutoSolveCaptcha(ctx, screen)) {
@@ -602,14 +663,16 @@ public class MobileMacroEngine {
             if (whereToPlayOpen) {
                 markTransition(10000L);
                 if (modeIdx == 0) {
-                    updateStep("Teleportando para Evento de Verão (271, 330)...");
-                    if (!tap(BTN_JOGAR_EVENTO_VERAO, 90L, 2300L)) break;
+                    updateStep("Teleportando para Evento de Verão...");
+                    if (!tapMenuWord(menuText, BTN_JOGAR_EVENTO_VERAO, 90L, 2300L,
+                            "evento de verao", "evento de verão")) break;
                     // Apos o teleporte confirmado para o conves do navio, usa Visao Computacional (Visual Homing)
                     // para mirar diretamente no brilho laranja/neon do portal de Evento sem depender do angulo da camera!
                     walkVisualHomingIntoSummerPod(svc);
                 } else {
-                    updateStep("Teleportando para Regular Stages (531, 330)...");
-                    if (!tap(BTN_JOGAR_REGULAR_STAGES, 90L, 2300L)) break;
+                    updateStep("Teleportando para Regular Stages...");
+                    if (!tapMenuWord(menuText, BTN_JOGAR_REGULAR_STAGES, 90L, 2300L,
+                            "regular stages")) break;
                     walkIntoPodUntilPopupOpens(svc, new int[][] {
                         { -48, -120, 1300 },
                         { -35, -120, 1150 }
@@ -622,18 +685,21 @@ public class MobileMacroEngine {
             if (areasOpen) {
                 markTransition(10000L);
                 if (modeIdx == 3) {
-                    updateStep("Áreas: teleportando para Incursões / Raid (496, 420)...");
-                    if (!tap(BTN_AREAS_INCURSOES_RAID, 90L, 2300L)) break;
+                    updateStep("Áreas: teleportando para Incursões / Raid...");
+                    if (!tapMenuWord(menuText, BTN_AREAS_INCURSOES_RAID, 90L, 2300L,
+                            "incursões", "incursoes", "raid")) break;
                     walkIntoPodUntilPopupOpens(svc, new int[][] {
                         { -72, -35, 1400 },
                         { -72, -35, 1250 }
                     });
                 } else if (modeIdx == 5) {
-                    updateStep("Áreas: teleportando para Mansão do Infinito (305, 340)...");
-                    if (!tap(BTN_AREAS_CASTELO_INFINITO, 90L, 2500L)) break;
+                    updateStep("Áreas: teleportando para Castelo Infinito...");
+                    if (!tapMenuWord(menuText, BTN_AREAS_CASTELO_INFINITO, 90L, 2500L,
+                            "castelo infinito", "mansão do infinito", "mansao do infinito")) break;
                 } else {
-                    updateStep("Áreas: teleportando para Desafios (305, 420)...");
-                    if (!tap(BTN_AREAS_DESAFIOS, 90L, 2300L)) break;
+                    updateStep("Áreas: teleportando para Desafios...");
+                    if (!tapMenuWord(menuText, BTN_AREAS_DESAFIOS, 90L, 2300L,
+                            "desafios", "desafio", "challenge")) break;
                     walkIntoPodUntilPopupOpens(svc, new int[][] {
                         { 0, -125, 1300 },
                         { 0, -125, 1100 }

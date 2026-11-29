@@ -262,7 +262,7 @@ def test_native_android_apk_built_and_signed(tmp_path: Path):
         assert b"isWorkerAlive" in dex_bytes
         assert "assets/update_manifest.json" in names
         seed = zf.read("assets/update_manifest.json").decode("utf-8")
-        assert '"app_version_code": 104' in seed
+        assert '"app_version_code": 105' in seed
 
     java_src = root_dir / "android-apk" / "src" / "com" / "rededragon" / "dragonmacro"
     main_src = (java_src / "MainActivity.java").read_text(encoding="utf-8")
@@ -271,10 +271,20 @@ def test_native_android_apk_built_and_signed(tmp_path: Path):
     assert "periodicUpdateRunnable" in main_src
     assert "workerRevivesInWindow" in float_src
 
+    # Menu do jogo reconhecido por OCR quando o pixel exato falha no celular.
+    ocr_src = (java_src / "CaptchaOcr.java").read_text(encoding="utf-8")
+    engine_src = (java_src / "MobileMacroEngine.java").read_text(encoding="utf-8")
+    assert "readScreen" in ocr_src
+    assert "pointOfFirst" in ocr_src
+    assert "tapMenuWord" in engine_src
+    assert "where do you want to play" in engine_src
+    assert "lastMenuText" in engine_src
+    assert b"readScreen" in dex_bytes
+
     import json
     manifest = json.loads((root_dir / "dist" / "update_manifest.json").read_text(encoding="utf-8"))
     gradle = (root_dir / "android-apk" / "build.gradle").read_text(encoding="utf-8")
-    assert manifest["app_version_code"] == 104
+    assert manifest["app_version_code"] == 105
     assert f'versionCode {manifest["app_version_code"]}' in gradle
     assert f"versionName '{manifest['app_version']}'" in gradle
 
